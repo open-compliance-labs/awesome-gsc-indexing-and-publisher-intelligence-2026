@@ -21,15 +21,15 @@ def audit(domain_or_url: str):
     origin = f"{p.scheme}://{p.netloc}"
     print(f"=== Auditing {origin} ===")
     status, final_url, hdrs, html = fetch(base)
-    canon = re.findall(r'<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']', html, re.I)
-    noindex = bool(re.search(r'noindex', hdrs.get("x-robots-tag", "") + " " + " ".join(re.findall(r'<meta[^>]+name=["']robots["'][^>]*>', html, re.I)), re.I))
+    canon = re.findall(r'<link[^>]+rel=["\']canonical["\'][^>]+href=["\']([^"\']+)["\']', html, re.I)
+    noindex = bool(re.search(r'noindex', hdrs.get("x-robots-tag", "") + " " + " ".join(re.findall(r'<meta[^>]+name=["\']robots["\'][^>]*>', html, re.I)), re.I))
     print(f"[Page] HTTP {status} -> {final_url}")
     print(f"[Cache Hygiene] Set-Cookie={bool(hdrs.get('set-cookie'))} | noindex={noindex} | canonical={canon[:1]}")
     try:
         _, _, _, ads = fetch(f"{origin}/ads.txt")
         pubs = sorted(set(re.findall(r'pub-\d{10,20}', ads)))
-        direct = len(re.findall(r',\s*DIRECT', ads, re.I))
-        reseller = len(re.findall(r',\s*RESELLER', ads, re.I))
+        direct = len(re.findall(r',\s*DIRECT\b', ads, re.I))
+        reseller = len(re.findall(r',\s*RESELLER\b', ads, re.I))
         print(f"[ads.txt] lines={len(ads.splitlines())} DIRECT={direct} RESELLER={reseller} pub_ids={pubs[:5]}")
     except Exception as e:
         print(f"[ads.txt] unavailable ({e})")
